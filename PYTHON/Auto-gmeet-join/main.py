@@ -23,7 +23,10 @@ opt.add_experimental_option("prefs", {
     "profile.default_content_setting_values.notifications": 1
 })
 
-browser = webdriver.Chrome(ChromeDriverManager().install(),options=opt)
+service = Service(ChromeDriverManager().install())
+browser = webdriver.Chrome(service=service, options=opt)
+
+wait = WebDriverWait(browser, 10)
 
 def google_login(mail_address, password):
     # Login Page
