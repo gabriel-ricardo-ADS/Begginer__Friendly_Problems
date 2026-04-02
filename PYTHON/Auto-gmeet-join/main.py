@@ -29,19 +29,13 @@ browser = webdriver.Chrome(service=service, options=opt)
 wait = WebDriverWait(browser, 10)
 
 def google_login(mail_address, password):
-    # Login Page
-    browser.get('https://accounts.google.com/ServiceLogin?hl=en&passive=true&continue=https://www.google.com/&ec=GAZAAQ')
-  
-    # input Gmail
-    browser.find_element_by_id("identifierId").send_keys(mail_address)
-    browser.find_element_by_id("identifierNext").click()
-    browser.implicitly_wait(10)
-  
-    # input Password
-    browser.find_element_by_xpath('//*[@id="password"]/div[1]/div/div[1]/input').send_keys(password)
-    browser.implicitly_wait(10)
-    browser.find_element_by_id("passwordNext").click()
-    browser.implicitly_wait(10)
+    browser.get('https://accounts.google.com/ServiceLogin')
+
+    wait.until(EC.presence_of_element_located((By.ID, "identifierId"))).send_keys(mail_address)
+    browser.find_element(By.ID, "identifierNext").click()
+
+    wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(password)
+    browser.find_element(By.ID, "passwordNext").click()
 
 def turnoff():
 
