@@ -49,7 +49,6 @@ def turnoff():
     browser.find_element_by_css_selector("div.U26fgb.JRY2Pb.mUbCce.kpROve.yBiuPb.y1zVCf.HNeRed.M9Bg4d").click()
     browser.implicitly_wait(3000)
 
-def join():
 
     # Join meet
     time.sleep(5)
@@ -88,8 +87,10 @@ lab2 = "link7"
 lab3 = "link8"
 lab4 = "link9"
 
-google_login("email","password") # Your email and password here
-time.sleep(5)
+email = os.getenv("EMAIL")
+password = os.getenv("PASSWORD")
+
+google_login(email, password) 
 
 def class_1():
     browser.get(class1)
