@@ -1,24 +1,85 @@
-# Auto-gmeet-join
-***
-This python script uses selenium to login to your gmail account and attend your meets as per your schedule. It automatically joins the meet with mic and camera off and leaves when the number of participants is <10(or any number of your choice)
-***
-# Installation
-***
-Navigate to the directory where you want to have this file.
-Clone this repo with `$ git clone https://github.com/import-sarbottam/Auto-gmeet-join.git`
+# Auto Google Meet Joiner
 
-Then open your terminal and get the following modules
+## Description
 
-`pip install schedule`
+This project automates joining Google Meet classes using Python and Selenium.
+It can automatically turn off microphone/camera, join meetings, monitor participants, and leave when needed.
 
-`pip install selenium`
+---
 
-`pip install webdriver-manager`
+## Installation
 
-Then go to line 75 of the code and enter the class/meet links as per your requirement
+```bash
+git clone https://github.com/import-sarbottam/Auto-gmeet-join.git
+cd Auto-gmeet-join
+pip install selenium webdriver-manager schedule python-dotenv
+```
 
-Then go to line 86 and replace email and password with your email and password
+---
 
-Then go to line 143 and schedule your class as required
+## Environment Variables
 
-In line 64 you can change after how much time the number of participants will be checked and in line 69 you can change at howmany participants remaining will the program leave the meet
+Create a `.env` file in the root directory:
+
+```
+EMAIL=your_email@gmail.com
+PASSWORD=your_password
+```
+
+---
+
+##  How to Use
+
+1. Add your Google Meet links:
+
+```python
+class1 = "your_link_here"
+```
+
+2. Schedule your classes:
+
+```python
+schedule.every().tuesday.at("10:01").do(join_class, class1)
+```
+
+3. Run the script:
+
+```bash
+python main.py
+```
+
+---
+
+## Configuration
+
+* Change participant check interval:
+
+```python
+time.sleep(30)
+```
+
+* Change minimum participants before leaving:
+
+```python
+if int(participants) < 10:
+```
+
+---
+
+## Notes
+
+* Google may require CAPTCHA
+* Selectors may break if UI changes
+* Works best with stable internet connection
+
+---
+
+## Features
+
+* Automated Google login
+* Join meetings automatically
+* Turn off mic and camera
+* Monitor participants
+* Auto leave meetings
+* Class scheduling system
+
