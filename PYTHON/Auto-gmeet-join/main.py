@@ -1,3 +1,4 @@
+from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
@@ -10,6 +11,8 @@ from selenium.webdriver.support import expected_conditions as EC
 import time
 import schedule
 import os
+
+load_dotenv()
 
 opt = Options()
 opt.add_argument('--disable-blink-features=AutomationControlled')
@@ -29,52 +32,67 @@ browser = webdriver.Chrome(service=service, options=opt)
 wait = WebDriverWait(browser, 10)
 
 def google_login(mail_address, password):
+    if not mail_address or not password:
+        raise ValueError("EMAIL or PASSWORD not defined in .env")
+
     browser.get('https://accounts.google.com/ServiceLogin')
 
-    wait.until(EC.presence_of_element_located((By.ID, "identifierId"))).send_keys(mail_address)
-    browser.find_element(By.ID, "identifierNext").click()
+    wait.until(EC.visibility_of_element_located((By.ID, "identifierId"))).send_keys(mail_address)
+    wait.until(EC.element_to_be_clickable((By.ID, "identifierNext"))).click()
 
-    wait.until(EC.presence_of_element_located((By.NAME, "password"))).send_keys(password)
-    browser.find_element(By.ID, "passwordNext").click()
+    wait.until(EC.visibility_of_element_located((By.XPATH, '//input[@type="password"]'))).send_keys(password)
+    wait.until(EC.element_to_be_clickable((By.ID, "passwordNext"))).click()
 
 def turnoff():
 
-    # turn off Microphone
-    time.sleep(2)
-    browser.find_element_by_css_selector('div.U26fgb.JRY2Pb.mUbCce.kpROve.yBiuPb.y1zVCf.M9Bg4d.HNeRed').click()
-    browser.implicitly_wait(3000)
-  
-    # turn off camera
-    time.sleep(1)
-    browser.find_element_by_css_selector("div.U26fgb.JRY2Pb.mUbCce.kpROve.yBiuPb.y1zVCf.HNeRed.M9Bg4d").click()
-    browser.implicitly_wait(3000)
+    time.sleep(3) #mic
+
+    try:
+        browser.find_element(By.CSS_SELECTOR, 'div[aria-label*="microphone"]').click()
+    except:
+        pass
+
+    try: #camera
+        browser.find_element(By.CSS_SELECTOR, 'div[aria-label*="camera"]').click()
+    except:
+        pass
 
 
-    # Join meet
+def join():
     time.sleep(5)
-    browser.implicitly_wait(2000)
-    browser.find_element_by_css_selector('div.uArJ5e.UQuaGc.Y5sE8d.uyXBBb.xKiqt').click()
+    try:
+        wait.until(EC.element_to_be_clickable((By.XPATH, '//span[text()="Join now"]'))).click()
+    except:
+        print("Join now button not found, trying Join anyway.")
 
 def leave():
-
-    # Leave meet
     time.sleep(10)
-    browser.implicitly_wait(2000)
-    browser.find_element_by_css_selector('button.VfPpkd-Bz112c-LgbsSe.yHy1rc.eT1oJ.tWDL4c.jh0Tpd.Gt6sbf.QQrMi.ftJPW').click()
+    try:
+        browser.find_element(By.CSS_SELECTOR, 'button[aria-label*="Leave"]').click()
+    except:
+        print("Error leaving the meeting")
 
 def get_participants():
+    time.sleep(600)
 
-    # Get number of participants
-    time.sleep(720) #start checking number of participants after 10 mins
-    browser.implicitly_wait(2000)
-    while(True):
-        participants = browser.find_element_by_css_selector("div.uGOf1d").text
-        print(participants)
-        if(int(participants)<10): #leave the meet if number of participants is less than 10
-            leave()
-            break
-        else:
-            time.sleep(60) #check again after 1 min
+    while True:
+        try:
+            participants = browser.find_element(By.CSS_SELECTOR, "div.uGOf1d").text
+            print("Participants:", participants)
+
+            if int(participants) < 10:
+                leave()
+                break
+        except:
+            print("Error fetching participants")
+
+        time.sleep(60)
+
+def join_class(link): #generic function to join any class
+    browser.get(link)
+    turnoff()
+    join()
+    get_participants()
 
 # Class links here
 class1 = "link1"
